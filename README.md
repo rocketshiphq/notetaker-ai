@@ -17,15 +17,14 @@ The Mac build needs Xcode 26 or later.
 ```sh
 git clone https://github.com/rocketshiphq/reel-open.git
 cd reel-open
-git checkout 9e8f55c3b90b5556b845da4c32041d612f5f1fb4
 REEL_PRODUCT=notetaker ./scripts/build-app.sh
 ```
 
-[Source for the current installer](https://github.com/rocketshiphq/reel-open/tree/9e8f55c3b90b5556b845da4c32041d612f5f1fb4)
+[Find the exact source commit for each installer](https://github.com/rocketshiphq/notetaker-ai/releases).
 
 ## Updates and feedback
 
-Use **Watch → Custom → Releases** on this repo to follow Notetaker AI updates. Report product bugs or request features in [Issues](https://github.com/rocketshiphq/notetaker-ai/issues). Send code contributions to the [shared Reel source repo](https://github.com/rocketshiphq/reel-open) so both apps benefit from fixes.
+Use **Watch → Custom → Releases** on this repo to follow Notetaker AI updates. Report product bugs or request features in [Issues](https://github.com/rocketshiphq/notetaker-ai/issues). Send code contributions to the [shared Reel source repo](https://github.com/rocketshiphq/reel-open) so both apps benefit from fixes. This repo syncs stable Mac releases from that source.
 
 Looking for [Recorder AI](https://github.com/rocketshiphq/recorder-ai)?
 
