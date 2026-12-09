@@ -101,7 +101,7 @@ Run `swift test` from the repository root. See the [Mac entry point](Sources/Not
 
 Download Mac installers and checksums from [Notetaker AI releases](https://github.com/rocketshiphq/notetaker-ai/releases). Mac builds configured with an update feed offer **Check for Updates…**. Windows administrators can distribute signed updates through their own [App Installer feed](desktop-windows/PACKAGING.md). To update a self-hosted web workspace, deploy your updated fork with its [organization configuration](docs/organization-configuration.md).
 
-Notetaker AI and [Recorder AI](https://github.com/rocketshiphq/recorder-ai) share desktop, browser, and service code. This desktop and web snapshot is based on upstream revision `128af5742c13ed8e18b3ddd48a93b051c08153c0`. Use the [issue tracker](https://github.com/rocketshiphq/notetaker-ai/issues) for bugs and feature requests.
+Notetaker AI and [Recorder AI](https://github.com/rocketshiphq/recorder-ai) share desktop, browser, and service code. The source here is synced from the shared upstream source as single "Sync from upstream" commits. Use the [issue tracker](https://github.com/rocketshiphq/notetaker-ai/issues) for bugs and feature requests.
 
 ## Reference and license
 
