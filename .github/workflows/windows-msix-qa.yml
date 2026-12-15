@@ -1,0 +1,66 @@
+name: Windows MSIX QA
+
+on:
+  push:
+    branches: [qa/windows-msix-20261215]
+
+permissions:
+  contents: read
+
+jobs:
+  install-and-update:
+    runs-on: windows-11-arm
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [arm64, x64]
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      REEL_ARCH: ${{ matrix.architecture }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          architecture: ${{ matrix.architecture }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Verify Windows host, Node architecture, and password checks
+        shell: pwsh
+        run: |
+          if ($env:RUNNER_ARCH -ne 'ARM64') { throw 'Expected a native Windows ARM64 runner.' }
+          $actual = node -p process.arch
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:REEL_ARCH) { throw "Unexpected Node architecture: $actual" }
+          node --test desktop-windows/tests/meeting-share.test.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install pinned dependencies and Electron binary
+        shell: pwsh
+        run: |
+          npm ci --ignore-scripts --prefix desktop-windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm ci --ignore-scripts --prefix desktop-windows/probe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item Env:ELECTRON_SKIP_BINARY_DOWNLOAD
+          node desktop-windows/probe/node_modules/electron/install.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Test signed install and upgrade with a disposable test identity
+        shell: pwsh
+        run: |
+          python scripts/configure-organization.py organization.example.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $org = Get-Content desktop-windows/organization.json -Raw | ConvertFrom-Json
+          if ($org.projectID -ne 'demo-reel') { throw 'Expected the checked-in demo organization.' }
+          $credentials = Join-Path $env:RUNNER_TEMP 'demo-installed.json'
+          @{ installed = @{ client_id = $org.googleDesktopClientId; client_secret = 'demo-installed-client' } } |
+            ConvertTo-Json | Set-Content -Encoding utf8NoBOM $credentials
+          ./desktop-windows/test-msix-update.ps1 `
+            -ElectronDist desktop-windows/probe/node_modules/electron/dist `
+            -GoogleDesktopClientId $org.googleDesktopClientId `
+            -GoogleDesktopCredentialsFile $credentials `
+            -Architecture $env:REEL_ARCH `
+            -Version '0.1.10.0' `
+            -NextVersion '0.1.11.0'
